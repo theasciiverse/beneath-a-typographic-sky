@@ -69,7 +69,7 @@ jobs:
   # machine until GitHub cancelled it (v0.10.0, three times), holding up
   # the whole release.
   macos:
-    runs-on: macos-15
+    runs-on: macos-15-intel  # the arm64 machines are short; this one builds both targets
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
     steps:
