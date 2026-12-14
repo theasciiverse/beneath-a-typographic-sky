@@ -157,7 +157,8 @@ licence (`readme.txt`, shipped beside it); see `NOTICE`.
   `reference/bass-cd-1.2/` (gitignored, for development).
 - Hub entry (2026-10-18): `hub/catalog/beneath-a-typographic-sky.toml`
   and `.md`; preview `asciiverse/beneath-a-typographic-sky.cast`
-  (100x30, 54 s, the opening puzzle, still frame at 40 s), recorded with
+  (100x30, 58 s, the opening puzzle in Mosaic, still frame at 45 s), recorded by
+  `asciiverse/record-preview.sh` with
   `hub/tools/castrec.py` (it gained `right` and `move` mouse steps for
   this). Replay a cast to PNGs with `tools/cast2png.py` (needs pyte).
   `system_deps` waits for the first Linux build (ALSA).
