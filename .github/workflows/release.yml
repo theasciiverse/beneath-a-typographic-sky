@@ -65,11 +65,10 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  # Both Mac targets in one job: a second macOS job kept waiting for a
+  # machine until GitHub cancelled it (v0.10.0, three times), holding up
+  # the whole release.
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        target: [x86_64-apple-darwin, aarch64-apple-darwin]
     runs-on: macos-15
     env:
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -78,19 +77,19 @@ jobs:
         with:
           ref: ${{ env.TAG }}
 
-      - name: Build
+      - name: Build and package
         run: |
           rustup update stable && rustup default stable
-          rustup target add ${{ matrix.target }}
-          cargo build --release --locked --target ${{ matrix.target }}
-          file target/${{ matrix.target }}/release/$BIN
-
-      - name: Package for av
-        run: sh asciiverse/package.sh ${{ matrix.target }}
+          for target in x86_64-apple-darwin aarch64-apple-darwin; do
+            rustup target add $target
+            cargo build --release --locked --target $target
+            file target/$target/release/$BIN
+            sh asciiverse/package.sh $target
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.target }}
+          name: macos
           path: dist/*
 
   windows:
