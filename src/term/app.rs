@@ -98,11 +98,14 @@ impl TermHost {
     fn relayout(&mut self) {
         let size = self.terminal.size().unwrap_or_default();
         let (tw, th) = (size.width, size.height);
-        // native sizes: half blocks 320x100 cells, Braille 160x50
-        let mode = self.forced_mode.unwrap_or(if tw >= 320 && th >= 100 { Mode::HalfBlock } else { Mode::Braille });
+        // Mosaic by default (2026-12-14); F2 cycles to Braille, half blocks
+        // and quadrants. Native sizes: half blocks 320x100 cells, Braille
+        // 160x50; Mosaic has no native size and fills the terminal in the
+        // picture's shape (Braille's cells, 160x48).
+        let mode = self.forced_mode.unwrap_or(Mode::Mosaic);
         let (cw, ch) = mode.dots();
         let (nat_c, nat_r) = ((GAME_W / cw) as u16, (GAME_H / ch) as u16);
-        let (cols, rows) = if tw >= nat_c && th >= nat_r {
+        let (cols, rows) = if mode != Mode::Mosaic && tw >= nat_c && th >= nat_r {
             (nat_c, nat_r)
         } else {
             // shrink, keeping the picture's shape
@@ -185,9 +188,10 @@ impl TermHost {
             KeyCode::Char('p') | KeyCode::Char('P') => HostEvent::Action(Action::Pause),
             KeyCode::F(2) => {
                 self.forced_mode = Some(match self.layout.mode {
+                    Mode::Mosaic => Mode::Braille,
                     Mode::Braille => Mode::HalfBlock,
                     Mode::HalfBlock => Mode::Quadrant,
-                    Mode::Quadrant => Mode::Braille,
+                    Mode::Quadrant => Mode::Mosaic,
                 });
                 self.relayout();
                 log::debug!("render mode {:?}", self.layout.mode);

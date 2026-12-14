@@ -53,7 +53,7 @@ fn play(args: &[String]) {
                     "engine ported from ScummVM  .  an Asciiverse restoration",
                     "",
                     "left click looks  .  right click uses  .  pointer to the top for the inventory",
-                    "F5 options  .  Esc skips  .  F2 switches Braille and blocks",
+                    "F5 options  .  Esc skips  .  F2 switches the picture",
                 ],
                 4000,
             );
@@ -101,7 +101,7 @@ fn main() {
             eprintln!(
                 "usage: typosky [play] [--skip-intro] [--mute] [--game-font]
        typosky dump <files|cpts|screens|rooms> [out dir]
-       typosky look <room> <braille|half> <cols> <rows> [out dir]
+       typosky look <room> <mosaic|braille|half|quad> <cols> <rows> [out dir]
        typosky headless [--intro|--floppy] [--every-ms=N] [--skip-at=N] <cycles> [every] [out dir] [cycle:x,y[,button] ...]
        typosky text <number> ...
        typosky walk <script> [--until-linc] [--load=save] [--from=line] [--save-at=line:slot] [--frames=dir] [--saves=dir]

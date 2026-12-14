@@ -5,8 +5,11 @@ Terminal take on Revolution Software's Beneath a Steel Sky (1994).
 
 **Status (2026-10-18):** playable from the intro to the end credits. A
 Rust port of ScummVM's sky engine runs the original CD data (v0.0372)
-and draws it in the terminal: truecolour Braille (160x50 cells, one dot
-per game pixel), half blocks or quadrants (F2 cycles), game text set as
+and draws it in the terminal: Mosaic (default since 2026-12-14; blocks,
+quadrants, sextants and diagonal wedges matched to 4x6 samples a cell by
+`src/term/mosaic.rs`, shared with Another Rift and Terminal Orbit; laid
+out like Braille but fills any terminal), truecolour Braille (160x50
+cells, one dot per game pixel), half blocks or quadrants (F2 cycles), game text set as
 real type over the picture, mouse through the terminal. Sound effects,
 speech, AdLib music (Nuked OPL3) and the CD intro are in. A headless
 walkthrough plays the whole game (`walkthrough/`), with saves at 23

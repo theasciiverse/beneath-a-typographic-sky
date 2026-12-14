@@ -2,7 +2,9 @@
 //!
 //! Braille is the native mode: a 2x4 dot cell over 160x48 cells covers the
 //! game's 320x192 pixels one dot per pixel, each cell with its own two
-//! colours. Half blocks trade resolution for solid colour.
+//! colours. Half blocks trade resolution for solid colour. Mosaic samples
+//! each cell 4x6 and draws it with whichever block, sextant or diagonal
+//! wedge fits best, so edges keep their slopes.
 
 pub type Rgb = [u8; 3];
 
@@ -15,12 +17,17 @@ pub enum Mode {
     /// U+2596..U+259F quadrant blocks, 2x2 solid dots per cell, two
     /// colours per cell.
     Quadrant,
+    /// Blocks, quadrants, sextants and the diagonal wedges of Symbols for
+    /// Legacy Computing, matched against 4x6 samples a cell
+    /// (`mosaic.rs`); laid out like Braille.
+    Mosaic,
 }
 
 impl Mode {
     pub fn dots(self) -> (usize, usize) {
         match self {
-            Mode::Braille => (2, 4),
+            // the layout's dots: Mosaic takes Braille's cells and shape
+            Mode::Braille | Mode::Mosaic => (2, 4),
             Mode::HalfBlock => (1, 2),
             Mode::Quadrant => (2, 2),
         }
@@ -31,6 +38,7 @@ impl Mode {
             "braille" => Some(Mode::Braille),
             "half" | "halfblock" => Some(Mode::HalfBlock),
             "quad" | "quadrant" => Some(Mode::Quadrant),
+            "mosaic" => Some(Mode::Mosaic),
             _ => None,
         }
     }
@@ -132,8 +140,68 @@ fn split2(cs: &[Rgb]) -> (Rgb, Rgb, u8) {
 /// Braille dot bit for dot (x, y) within a 2x4 cell.
 const BRAILLE_BIT: [[u8; 4]; 2] = [[0x01, 0x02, 0x04, 0x40], [0x08, 0x10, 0x20, 0x80]];
 
+/// The commonest colour in the source box behind one sample of a grid of
+/// `gw` x `gh` samples: the game's own colours stay exact, no blends.
+fn sample_major(img: &Image, gw: usize, gh: usize, dx: usize, dy: usize) -> Rgb {
+    let x0 = dx * img.w / gw;
+    let x1 = ((dx + 1) * img.w / gw).max(x0 + 1).min(img.w);
+    let y0 = dy * img.h / gh;
+    let y1 = ((dy + 1) * img.h / gh).max(y0 + 1).min(img.h);
+    if x1 - x0 == 1 && y1 - y0 == 1 {
+        return img.px[y0 * img.w + x0];
+    }
+    let mut seen: [(Rgb, u16); 16] = [([0; 3], 0); 16];
+    let mut n = 0;
+    for y in y0..y1 {
+        for x in x0..x1 {
+            let c = img.px[y * img.w + x];
+            match seen[..n].iter_mut().find(|e| e.0 == c) {
+                Some(e) => e.1 += 1,
+                None if n < 16 => {
+                    seen[n] = (c, 1);
+                    n += 1;
+                }
+                None => {}
+            }
+        }
+    }
+    seen[..n].iter().max_by_key(|e| e.1).map_or([0; 3], |e| e.0)
+}
+
+/// Mosaic: each cell's 4x6 samples matched to the best fitting shape, rows
+/// spread over the cores.
+fn render_mosaic(img: &Image, cols: usize, rows: usize) -> Vec<Cell> {
+    use super::mosaic::{best, N, SX, SY};
+    let (gw, gh) = (cols * SX, rows * SY);
+    let mut out = vec![Cell { ch: ' ', fg: [0; 3], bg: [0; 3] }; cols * rows];
+    if cols == 0 || rows == 0 {
+        return out;
+    }
+    let threads = std::thread::available_parallelism().map_or(1, |n| n.get()).min(16);
+    let per = rows.div_ceil(threads).max(1);
+    std::thread::scope(|sc| {
+        for (band, chunk) in out.chunks_mut(per * cols).enumerate() {
+            sc.spawn(move || {
+                for (i, cell) in chunk.iter_mut().enumerate() {
+                    let (cy, cx) = (band * per + i / cols, i % cols);
+                    let s: [(u8, u8, u8); N] = std::array::from_fn(|k| {
+                        let [r, g, b] = sample_major(img, gw, gh, cx * SX + k % SX, cy * SY + k / SX);
+                        (r, g, b)
+                    });
+                    let (ch, f, b) = best(&s);
+                    *cell = Cell { ch, fg: [f.0, f.1, f.2], bg: [b.0, b.1, b.2] };
+                }
+            });
+        }
+    });
+    out
+}
+
 /// Renders `img` into `cols` x `rows` cells.
 pub fn render(img: &Image, mode: Mode, cols: usize, rows: usize) -> Vec<Cell> {
+    if mode == Mode::Mosaic {
+        return render_mosaic(img, cols, rows);
+    }
     let (cw, ch) = mode.dots();
     let (gw, gh) = (cols * cw, rows * ch);
     let mut samples: Vec<[Rgb; 8]> = Vec::with_capacity(cols * rows);
@@ -179,6 +247,7 @@ pub fn render(img: &Image, mode: Mode, cols: usize, rows: usize) -> Vec<Cell> {
             Mode::HalfBlock => Cell { ch: '▀', fg: dots[0], bg: dots[1] },
             Mode::Braille => braille_cell(dots, around[i]),
             Mode::Quadrant => quadrant_cell(dots),
+            Mode::Mosaic => unreachable!(),
         })
         .collect()
 }
@@ -291,7 +360,8 @@ pub fn simulate(cells: &[Cell], cols: usize, cw: usize, chh: usize) -> (usize, u
                         let sy = (y * 4 % chh) as f32 / chh as f32;
                         bits & bit != 0 && (0.2..0.8).contains(&sx) && (0.2..0.8).contains(&sy)
                     }
-                    _ => false,
+                    // blocks, sextants and wedges by their own geometry
+                    m => super::mosaic::covers(m, (x as f64 + 0.5) / cw as f64, (y as f64 + 0.5) / chh as f64),
                 };
                 px[(oy + y) * w + ox + x] = if on { c.fg } else { c.bg };
             }

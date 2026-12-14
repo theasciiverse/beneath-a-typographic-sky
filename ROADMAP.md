@@ -21,6 +21,14 @@ from the intro to the end credits. 1.0.0 is when the items below are done.
 - [x] package.sh runs on GitHub's builders: 7-Zip where zip and unzip are
   missing (Windows), no strip for MSVC builds, a native strip on ARM Linux
 
+## 0.10.0: built
+
+- [x] Mosaic, the new default picture (2026-12-14): every cell drawn with
+  whichever block, quadrant, sextant or diagonal wedge fits it best, in
+  two colours, so walkways, stairs and arches keep their slopes; it fills
+  terminals of any size. F2 cycles Mosaic, Braille, half blocks and
+  quadrants
+
 ## 1.0.0
 
 - [ ] The port checked against ScummVM frame by frame on a few scenes

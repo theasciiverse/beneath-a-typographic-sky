@@ -471,7 +471,7 @@ pub fn modes(args: &[String]) {
     let (r0, r1) = (y0 * rows / 200, (y1 * rows + 199) / 200);
     let mut out: Vec<[u8; 3]> = Vec::new();
     let mut w = 0;
-    for mode in [Mode::Braille, Mode::HalfBlock, Mode::Quadrant] {
+    for mode in [Mode::Braille, Mode::HalfBlock, Mode::Quadrant, Mode::Mosaic] {
         let cells = raster::render(&Image { w: 320, h: 200, px: &px }, mode, cols, rows);
         let band = &cells[r0 * cols..r1 * cols];
         let (sw, _sh, sim) = raster::simulate(band, cols, 8, 16);
