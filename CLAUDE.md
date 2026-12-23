@@ -27,17 +27,11 @@ the binary `typosky`, the catalog id, archive and repository name
 either name on the web, GitHub, crates.io, Debian packages or the
 Asciiverse catalog. Revolution has a US trademark filing for "BEYOND A
 STEEL SKY" (serial 79304812, 2021); its full list of marks was not
-readable (Justia blocks automated access). Courtesy email to Revolution
-drafted 2026-10-18 (David's Gmail, to press@revolution.co.uk), not sent
-yet.
+readable (Justia blocks automated access).
 
 Beneath a Steel Sky → Beneath a Typographic Sky. The swap names the medium:
 the city of Union City rebuilt out of characters. It reads as a clear tribute
 and explains the concept without needing context.
-
-The title stays close to the original, so it depends on Revolution being
-comfortable with it. Cover the name explicitly in the outreach email.
-Collision check not yet done.
 
 ## Source situation (verified 2026-10-03)
 
@@ -73,9 +67,6 @@ Collision check not yet done.
   NOTICE file). The old note that this needed Revolution's approval was
   wrong.
 - **Never sold.** If Asciiverse paid titles come later, this one stays free.
-- **The name:** the license says nothing about names or trademarks, so a
-  courtesy blessing from Revolution is still the right move before
-  announcing.
 
 ## Code
 
@@ -185,17 +176,6 @@ vector polygons.
   natural fit for a terminal, arguably more so than the visuals.
 - Consider colour terminals (truecolor Braille) vs monochrome as an option.
 
-## Outreach: Revolution Software (Charles Cecil)
-
-- **Why contact:** Courtesy at minimum, approval for the name and for any
-  converted art. Revolution released the game freely themselves and has a
-  fan-friendly reputation.
-- **The ask:** Blessing for the project and the name. Explain the runtime,
-  bring-your-own-data approach.
-- **Timing:** After a prototype rendering demo exists. Show, don't tell
-  (same principle as the rest of the outreach list).
-- **Status:** Not contacted yet. Email not drafted yet.
-
 ## Open questions
 
 - [x] Read the license in the ScummVM download's readme.txt (2026-10-17)
@@ -209,4 +189,3 @@ vector polygons.
 - [ ] Check the port against ScummVM frame by frame on a few scenes
 - [x] Packaging, preview cast, hub manifest
 - [ ] Name collision check before public announcement
-- [ ] Add to the Asciiverse outreach CLAUDE.md
